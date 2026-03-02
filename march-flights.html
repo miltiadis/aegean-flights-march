@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aegean — Χανιά ↔ Αθήνα · Μάρτιος 2026</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:#0b0d14;--surface:#151820;--border:#2e3348;--accent:#6aabff;
+      --gold:#ffd666;--green:#44e892;--lime:#8cf0b8;--orange:#ffb347;--red:#ff7070;
+      --text:#f2f4fa;--muted:#a0a8c4;--radius:16px;
+    }
+    body { background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;font-size:17px;line-height:1.65;min-height:100vh;-webkit-font-smoothing:antialiased; }
+
+    /* Header */
+    header { text-align:center;padding:36px 20px 28px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,#12152080 0%,transparent 100%); }
+    header .airline { font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:6px; }
+    header h1 { font-size:28px;font-weight:800; } header h1 span { color:var(--accent); }
+    header p { margin-top:6px;color:var(--muted);font-size:15px; }
+    .badge { display:inline-block;margin-top:10px;padding:5px 16px;border-radius:20px;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:rgba(106,171,255,.12);color:var(--accent);border:1px solid rgba(106,171,255,.3); }
+
+    /* Tabs */
+    .main-tabs-bar { display:flex;gap:2px;padding:0 16px;background:linear-gradient(180deg,var(--surface) 0%,rgba(21,24,32,.85) 100%);border-bottom:2px solid var(--accent);overflow-x:auto; }
+    .main-tab-btn { padding:18px 22px;font-size:18px;font-weight:800;color:var(--muted);background:none;border:none;border-bottom:4px solid transparent;cursor:pointer;white-space:nowrap;transition:all .15s;min-height:56px;letter-spacing:0.3px; }
+    .main-tab-btn:hover { color:var(--text);background:rgba(106,171,255,.06); }
+    .main-tab-btn.active { color:var(--accent);border-bottom-color:var(--accent);background:rgba(106,171,255,.08); }
+    .main-panel { display:none;padding:28px 16px 64px;max-width:960px;margin:0 auto; }
+    .main-panel.active { display:block; }
+    .panel-title { font-size:14px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:20px;display:flex;align-items:center;gap:10px; }
+    .panel-title::after { content:'';flex:1;height:1px;background:var(--border); }
+
+    /* Cards & Tables */
+    .card { background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden; }
+    .card-header { padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px; }
+    .card-header .label { font-size:17px;font-weight:700; }
+    .card-header .sub { font-size:14px;color:var(--muted); }
+    table { width:100%;border-collapse:collapse; }
+    th { padding:12px 16px;text-align:left;font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);background:rgba(255,255,255,.03);border-bottom:1px solid var(--border); }
+    td { padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle;font-size:16px; }
+    tr:last-child td { border-bottom:none; }
+    tr:hover td { background:rgba(255,255,255,.03); }
+
+    /* Price tiers */
+    .price { font-weight:800;font-variant-numeric:tabular-nums; }
+    .t1 { color:var(--green); } .t2 { color:var(--lime); } .t3 { color:var(--orange); } .t4 { color:var(--red); }
+
+    /* Day badge */
+    .day-badge { display:inline-block;padding:3px 8px;border-radius:6px;font-size:13px;font-weight:800;background:rgba(160,168,196,.15);color:var(--muted); }
+    .day-badge.we { background:rgba(255,214,102,.15);color:var(--gold); }
+
+    .flt-tag { font-size:13px;font-weight:700;font-family:'Consolas','Courier New',monospace;color:var(--muted);background:rgba(255,255,255,.08);padding:3px 7px;border-radius:5px; }
+    .dep-time { font-variant-numeric:tabular-nums;font-weight:700;font-size:17px; }
+
+    /* ═══════ COMBOS ═══════ */
+    .combo-summary-bar { display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:18px; }
+    @media(min-width:600px){ .combo-summary-bar{grid-template-columns:repeat(3,1fr);} }
+    .combo-summary-row2 { display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px; }
+    @media(min-width:600px){ .combo-summary-row2{grid-template-columns:repeat(3,1fr);} }
+    .summary-stat { background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;display:flex;flex-direction:column;gap:4px; }
+    .summary-stat.gold-border { border-color:rgba(255,214,102,.4);background:linear-gradient(160deg,rgba(255,214,102,.06) 0%,var(--surface) 50%); }
+    .summary-stat.silver-border { border-color:rgba(160,168,196,.35); }
+    .summary-stat.bronze-border { border-color:rgba(255,179,71,.3); }
+    .summary-label { font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700; }
+    .summary-val { font-size:24px;font-weight:900;color:var(--green);line-height:1.3; }
+    .summary-val.neutral { color:var(--text);font-size:18px; }
+    .summary-dates { font-size:13px;color:var(--muted);font-weight:600;margin-top:4px; }
+
+    .filter-bar { display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px; }
+    .filter-label { font-size:15px;color:var(--muted);font-weight:700; }
+    .gap-btns { display:flex;gap:8px;flex-wrap:wrap; }
+    .gap-btn { padding:10px 18px;font-size:15px;font-weight:700;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:12px;cursor:pointer;transition:all .15s;min-height:48px; }
+    .gap-btn:hover { color:var(--text);border-color:var(--muted); }
+    .gap-btn.active { color:#fff;background:rgba(106,171,255,.2);border-color:var(--accent); }
+
+    .combo-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px; }
+    @media(max-width:360px){ .combo-grid{grid-template-columns:1fr;} }
+
+    .combo-card { background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);padding:18px 20px;display:flex;flex-direction:column;gap:4px;transition:transform .12s; }
+    .combo-card:hover { transform:translateY(-2px); }
+    .combo-card.winner { border-color:var(--green);background:linear-gradient(160deg,rgba(68,232,146,.08) 0%,transparent 50%); }
+
+    .combo-headline { font-size:13px;font-weight:800;color:var(--muted);letter-spacing:0.5px;margin-bottom:6px;padding-bottom:8px;border-bottom:1px dashed var(--border); }
+    .combo-headline .hl-total { color:var(--green);font-size:15px; }
+
+    .combo-top { display:flex;justify-content:space-between;align-items:center;margin-bottom:8px; }
+    .combo-rank { font-size:18px;font-weight:900;color:var(--muted); }
+    .combo-rank.gold { color:var(--gold);font-size:14px; }
+    .combo-rank.tied { color:var(--lime);font-size:13px; }
+    .combo-gap-badge { padding:5px 14px;border-radius:20px;font-size:14px;font-weight:800;background:rgba(106,171,255,.15);color:var(--accent);border:1px solid rgba(106,171,255,.3); }
+
+    .combo-legs { display:flex;flex-direction:column;gap:10px;margin-bottom:10px; }
+    .combo-leg { display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap; }
+    .combo-leg-info { flex:1;min-width:0; }
+    .combo-dir { font-size:13px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.5px; }
+    .combo-date { font-size:17px;font-weight:800; }
+    .combo-leg-price { font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap; }
+    .combo-bottom { display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--border); }
+    .combo-total-label { font-size:15px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:1px; }
+    .combo-total-price { font-size:28px;font-weight:900;font-variant-numeric:tabular-nums; }
+
+    .load-more-wrap { text-align:center;padding:22px 0 0; }
+    .load-more-btn { padding:14px 32px;font-size:16px;font-weight:700;color:var(--accent);background:rgba(106,171,255,.12);border:1px solid rgba(106,171,255,.35);border-radius:14px;cursor:pointer;transition:all .15s;min-height:52px; }
+    .load-more-btn:hover { background:rgba(106,171,255,.2); }
+
+    /* ═══════ DAILY — Calendars + Accordion ═══════ */
+    .cal-outer { display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start; }
+    @media(max-width:700px){ .cal-outer{grid-template-columns:1fr;} }
+    .cal-section-title { font-size:15px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border); }
+    .cal-grid { display:grid;grid-template-columns:repeat(7,1fr);gap:4px; }
+    .cal-cell { border-radius:10px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62px;position:relative;transition:transform .1s; }
+    .cal-cell.has-price:hover { transform:scale(1.08);z-index:5; }
+    .cal-hdr { font-size:13px;font-weight:800;letter-spacing:0.5px;color:var(--muted);text-align:center;padding:8px 0;min-height:auto !important; }
+    .cal-empty { background:transparent; }
+    .cal-na { background:rgba(255,255,255,.025);border:1px solid var(--border);opacity:.35; }
+    .cal-t1 { background:rgba(68,232,146,.22);border:2px solid rgba(68,232,146,.5); }
+    .cal-t2 { background:rgba(140,240,184,.16);border:1px solid rgba(140,240,184,.35); }
+    .cal-t3 { background:rgba(255,179,71,.16);border:1px solid rgba(255,179,71,.35); }
+    .cal-t4 { background:rgba(255,112,112,.16);border:1px solid rgba(255,112,112,.35); }
+    .cal-today { box-shadow:0 0 0 3px var(--accent); }
+    .cal-day-num { font-size:11px;font-weight:800;color:var(--muted);line-height:1;margin-bottom:3px; }
+    .cal-price { font-size:12px;font-weight:900;line-height:1.1;text-align:center; }
+    .cal-t1 .cal-price{color:var(--green);} .cal-t2 .cal-price{color:var(--lime);} .cal-t3 .cal-price{color:var(--orange);} .cal-t4 .cal-price{color:var(--red);}
+    .cal-dash { font-size:14px;color:var(--border); }
+    .cal-legend { display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border); }
+    .legend-item { display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);font-weight:600; }
+    .legend-dot { width:14px;height:14px;border-radius:4px; }
+
+    /* Accordion */
+    .accordion-title { font-size:14px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin:28px 0 14px;display:flex;align-items:center;gap:10px; }
+    .accordion-title::after { content:'';flex:1;height:1px;background:var(--border); }
+    .day-row { background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;overflow:hidden; }
+    .day-row-header { display:flex;align-items:center;padding:14px 18px;cursor:pointer;transition:background .12s;gap:12px;user-select:none; }
+    .day-row-header:hover { background:rgba(255,255,255,.03); }
+    .day-row-left { flex:1;min-width:0; }
+    .day-row-date { font-size:17px;font-weight:800; }
+    .day-row-prices { display:flex;gap:16px;margin-top:4px;flex-wrap:wrap; }
+    .day-row-p { font-size:14px; }
+    .day-row-p .dir-label { color:var(--muted);font-weight:600; }
+    .day-row-arrow { font-size:20px;color:var(--muted);transition:transform .2s;padding:4px 8px;flex-shrink:0; }
+    .day-row.open .day-row-arrow { transform:rotate(180deg); }
+    .day-row-detail { display:none;padding:0 18px 16px;border-top:1px solid var(--border); }
+    .day-row.open .day-row-detail { display:block; }
+    .detail-dir-title { font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin:12px 0 6px; }
+    .detail-flight { display:flex;align-items:center;gap:12px;padding:5px 0;font-size:15px; }
+    .detail-flight .df-time { font-weight:700;font-variant-numeric:tabular-nums;width:50px; }
+    .detail-flight .df-price { font-weight:800;margin-left:auto; }
+
+    /* ═══════ ALL FLIGHTS ═══════ */
+    .sub-tabs-bar { display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap; }
+    .sub-tab-btn { padding:12px 20px;font-size:15px;font-weight:700;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:12px;cursor:pointer;transition:all .15s;min-height:48px; }
+    .sub-tab-btn:hover { color:var(--text);border-color:var(--muted); }
+    .sub-tab-btn.active { color:#fff;background:rgba(106,171,255,.15);border-color:var(--accent); }
+    .sub-panel { display:none;max-width:580px; }
+    .sub-panel.active { display:block; }
+    .sub-panel.wide { max-width:none; }
+
+    .all-price-table td.bar-col { width:110px; }
+    @media(max-width:500px){ .all-price-table td.bar-col{display:none;} .all-price-table th:last-child{display:none;} }
+    .price-bar-wrap { height:7px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden; }
+    .price-bar { height:100%;border-radius:4px; }
+    .bar-t1{background:var(--green);} .bar-t2{background:var(--lime);} .bar-t3{background:var(--orange);} .bar-t4{background:var(--red);}
+    tr.day-group-hdr td { padding:10px 16px;font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);background:rgba(255,255,255,.04);border-top:2px solid var(--border); }
+    tr.day-group-hdr:first-child td { border-top:none; }
+
+    /* Combined view */
+    .combined-day { background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden; }
+    .combined-day-hdr { padding:12px 18px;font-size:16px;font-weight:800;background:rgba(255,255,255,.03);border-bottom:1px solid var(--border); }
+    .combined-cols { display:grid;grid-template-columns:1fr 1fr;gap:0; }
+    @media(max-width:550px){ .combined-cols{grid-template-columns:1fr;} }
+    .combined-col { padding:12px 16px; }
+    .combined-col + .combined-col { border-left:1px solid var(--border); }
+    @media(max-width:550px){ .combined-col + .combined-col{border-left:none;border-top:1px solid var(--border);} }
+    .combined-col-title { font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px; }
+    .cf-row { display:flex;align-items:center;gap:8px;padding:4px 0;font-size:15px; }
+    .cf-time { font-weight:700;font-variant-numeric:tabular-nums;width:48px; }
+    .cf-price { font-weight:800;margin-left:auto; }
+
+    /* Voucher banner */
+    .voucher-banner { background:linear-gradient(135deg,rgba(255,214,102,.12) 0%,rgba(68,232,146,.10) 100%);border:1px solid rgba(255,214,102,.35);border-radius:var(--radius);margin:20px 16px 20px;padding:22px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap; }
+    .voucher-icon { font-size:28px;flex-shrink:0; }
+    .voucher-text { flex:1;min-width:200px; }
+    .voucher-title { font-size:17px;font-weight:800;color:var(--gold); }
+    .voucher-desc { font-size:15px;color:var(--muted);margin-top:2px; }
+    .voucher-amount { font-size:24px;font-weight:900;color:var(--green);white-space:nowrap; }
+    @media(max-width:500px){ .voucher-banner{padding:16px 18px;gap:12px;} .voucher-amount{font-size:20px;} }
+
+    footer { text-align:center;padding:28px 20px;color:var(--muted);font-size:14px;border-top:1px solid var(--border); }
+
+    @media(max-width:500px){
+      body{font-size:16px;} header h1{font-size:24px;} .main-tab-btn{padding:16px 14px;font-size:15px;}
+      .combo-card{padding:16px;} .combo-total-price{font-size:24px;} .combo-leg-price{font-size:18px;} .combo-date{font-size:16px;} .summary-val{font-size:20px;}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="airline">Aegean Airlines</div>
+  <h1><span>Χανιά</span> ↔ <span>Αθήνα</span> · Μάρτιος 2026</h1>
+  <p>Μόνο χειραποσκευή (Light/NOBAG) · Ανά ενήλικα με φόρους</p>
+  <span class="badge">Τιμές · 2 Μαρτίου 2026</span>
+</header>
+
+<div class="voucher-banner">
+  <span class="voucher-icon">🎫</span>
+  <div class="voucher-text">
+    <div class="voucher-title">Κουπόνι Aegean Airlines</div>
+    <div class="voucher-desc">Έχετε διαθέσιμο κουπόνι από την πτήση που σας γύρισαν τα λεφτά πίσω. Αξία κουπονιού: <strong style="color:var(--green)">€86.81</strong>. Αφαιρείται από το σύνολο κάθε συνδυασμού.</div>
+  </div>
+  <div class="voucher-amount">−€86.81</div>
+</div>
+
+<nav class="main-tabs-bar">
+  <button class="main-tab-btn active" data-tab="combos">Συνδυασμοί</button>
+  <button class="main-tab-btn" data-tab="daily">Τιμές ανά Ημέρα</button>
+  <button class="main-tab-btn" data-tab="all">Όλες οι Πτήσεις</button>
+</nav>
+
+<!-- ═══════════ COMBOS ═══════════ -->
+<section class="main-panel active" id="panel-combos">
+  <p class="panel-title">Φθηνότεροι Συνδυασμοί · Χανιά → Αθήνα → Χανιά</p>
+  <div class="combo-summary-bar" id="s-top3"></div>
+  <div class="combo-summary-row2">
+    <div class="summary-stat"><span class="summary-label">Συνδυασμοί</span><span class="summary-val neutral" id="s-count">—</span></div>
+    <div class="summary-stat"><span class="summary-label">Αναχώρηση από Χανιά <span style="opacity:.6">(χωρίς επιστροφή)</span></span><span class="summary-val neutral" id="s-out">—</span></div>
+    <div class="summary-stat"><span class="summary-label">Επιστροφή από Αθήνα <span style="opacity:.6">(χωρίς επιστροφή)</span></span><span class="summary-val neutral" id="s-ret">—</span></div>
+  </div>
+  <div class="filter-bar">
+    <span class="filter-label">Διαμονή στην Αθήνα (ημέρες):</span>
+    <div class="gap-btns">
+      <button class="gap-btn" data-gap="2">2</button>
+      <button class="gap-btn active" data-gap="3">3</button>
+      <button class="gap-btn" data-gap="4">4</button>
+      <button class="gap-btn" data-gap="5">5</button>
+      <button class="gap-btn" data-gap="6">6</button>
+      <button class="gap-btn" data-gap="7plus">7+</button>
+    </div>
+  </div>
+  <div class="combo-grid" id="combo-grid"></div>
+  <div class="load-more-wrap">
+    <button class="load-more-btn" id="load-more" style="display:none">Εμφάνιση περισσότερων ↓</button>
+  </div>
+</section>
+
+<!-- ═══════════ DAILY PRICES ═══════════ -->
+<section class="main-panel" id="panel-daily">
+  <p class="panel-title">Τιμές ανά Ημέρα — Μάρτιος 2026</p>
+  <div class="cal-outer">
+    <div class="cal-section">
+      <div class="cal-section-title">Χανιά → Αθήνα <span style="font-weight:600;font-size:12px;opacity:.7">(χωρίς επιστροφή)</span></div>
+      <div class="cal-grid" id="cal-chq-ath"></div>
+    </div>
+    <div class="cal-section">
+      <div class="cal-section-title">Αθήνα → Χανιά <span style="font-weight:600;font-size:12px;opacity:.7">(χωρίς επιστροφή)</span></div>
+      <div class="cal-grid" id="cal-ath-chq"></div>
+    </div>
+  </div>
+  <div class="cal-legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div> Πολύ φθηνή</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--lime)"></div> Φθηνή</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div> Μέτρια</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div> Ακριβή</div>
+  </div>
+
+  <p class="accordion-title">Αναλυτικά ανά ημέρα — πατήστε ▼ για πτήσεις</p>
+  <div id="daily-accordion"></div>
+</section>
+
+<!-- ═══════════ ALL FLIGHTS ═══════════ -->
+<section class="main-panel" id="panel-all">
+  <div class="sub-tabs-bar">
+    <button class="sub-tab-btn active" data-sub="combined">Σύγκριση ημέρας</button>
+    <button class="sub-tab-btn" data-sub="chq-ath">Χανιά → Αθήνα</button>
+    <button class="sub-tab-btn" data-sub="ath-chq">Αθήνα → Χανιά</button>
+  </div>
+
+  <div class="sub-panel active wide" id="sub-combined">
+    <div id="combined-flights"></div>
+  </div>
+
+  <div class="sub-panel" id="sub-chq-ath">
+    <div class="card">
+      <div class="card-header"><div><div class="label">Χανιά → Αθήνα</div><div class="sub">Μάρτιος 2026 · NOBAG</div></div></div>
+      <table class="all-price-table"><thead><tr><th>Ώρα</th><th>Πτήση</th><th>Τιμή</th><th></th></tr></thead><tbody id="all-chq-ath"></tbody></table>
+    </div>
+  </div>
+
+  <div class="sub-panel" id="sub-ath-chq">
+    <div class="card">
+      <div class="card-header"><div><div class="label">Αθήνα → Χανιά</div><div class="sub">Μάρτιος 2026 · NOBAG</div></div></div>
+      <table class="all-price-table"><thead><tr><th>Ώρα</th><th>Πτήση</th><th>Τιμή</th><th></th></tr></thead><tbody id="all-ath-chq"></tbody></table>
+    </div>
+  </div>
+</section>
+
+<footer><p>Τιμές από Aegean (2 Μαρ 2026). Light τιμολόγιο (μόνο χειραποσκευή). Οι τιμές μπορεί να αλλάξουν.</p></footer>
+
+<script>
+/* ═══════ DATA ═══════ */
+const chqAthMin={
+'2026-03-02':72.83,'2026-03-03':53.83,'2026-03-04':61.83,'2026-03-05':81.83,
+'2026-03-06':72.83,'2026-03-07':72.83,'2026-03-08':81.83,'2026-03-09':53.83,
+'2026-03-10':61.83,'2026-03-11':72.83,'2026-03-12':81.83,'2026-03-13':81.83,
+'2026-03-14':61.83,'2026-03-15':91.83,'2026-03-16':72.83,'2026-03-17':61.83,
+'2026-03-18':61.83,'2026-03-19':81.83,'2026-03-20':91.83,'2026-03-21':61.83,
+'2026-03-22':81.83,'2026-03-23':53.83,'2026-03-24':44.83,'2026-03-25':61.83,
+'2026-03-26':44.83,'2026-03-27':61.83,'2026-03-28':61.83,'2026-03-29':44.83,
+'2026-03-30':44.83,'2026-03-31':53.83};
+const athChqMin={
+'2026-03-02':139.98,'2026-03-03':73.98,'2026-03-04':63.98,'2026-03-05':63.98,
+'2026-03-06':63.98,'2026-03-07':88.98,'2026-03-08':73.98,'2026-03-09':80.98,
+'2026-03-10':80.98,'2026-03-11':73.98,'2026-03-12':73.98,'2026-03-13':63.98,
+'2026-03-14':88.98,'2026-03-15':63.98,'2026-03-16':63.98,'2026-03-17':80.98,
+'2026-03-18':80.98,'2026-03-19':80.98,'2026-03-20':63.98,'2026-03-21':88.98,
+'2026-03-22':73.98,'2026-03-23':73.98,'2026-03-24':63.98,'2026-03-25':63.98,
+'2026-03-26':63.98,'2026-03-27':63.98,'2026-03-28':73.98,'2026-03-29':63.98,
+'2026-03-30':73.98,'2026-03-31':63.98};
+
+const chqAthFlights={
+'2026-03-02':[{flight:'A3335',time:'15:10',price:72.83},{flight:'A3337',time:'19:15',price:72.83}],
+'2026-03-03':[{flight:'A3331',time:'06:00',price:127.83},{flight:'A3333',time:'11:20',price:81.83},{flight:'A3335',time:'15:10',price:53.83},{flight:'A3337',time:'19:15',price:61.83}],
+'2026-03-04':[{flight:'A3331',time:'06:00',price:72.83},{flight:'A3333',time:'11:20',price:72.83},{flight:'A3335',time:'15:10',price:61.83},{flight:'A3337',time:'19:15',price:72.83}],
+'2026-03-05':[{flight:'A3331',time:'06:00',price:102.83},{flight:'A3333',time:'11:20',price:114.83},{flight:'A3335',time:'15:10',price:102.83},{flight:'A3337',time:'19:15',price:72.83}],
+'2026-03-06':[{flight:'A3331',time:'06:00',price:91.83},{flight:'A3339',time:'09:25',price:91.83},{flight:'A3333',time:'12:50',price:114.83},{flight:'A3335',time:'16:30',price:145.83},{flight:'A3337',time:'20:15',price:81.83}],
+'2026-03-07':[{flight:'A3331',time:'06:00',price:102.83},{flight:'A3333',time:'11:20',price:81.83},{flight:'A3335',time:'15:10',price:81.83},{flight:'A3337',time:'19:15',price:81.83}],
+'2026-03-08':[{flight:'A3331',time:'06:00',price:127.83},{flight:'A3333',time:'11:20',price:81.83},{flight:'A3335',time:'15:10',price:91.83},{flight:'A3337',time:'19:15',price:102.83}],
+'2026-03-09':[{flight:'A3331',time:'06:00',price:91.83},{flight:'A3333',time:'11:20',price:91.83},{flight:'A3335',time:'15:10',price:81.83},{flight:'A3337',time:'19:15',price:72.83}],
+'2026-03-10':[{flight:'A3331',time:'06:00',price:91.83},{flight:'A3333',time:'11:20',price:91.83},{flight:'A3335',time:'15:10',price:72.83},{flight:'A3337',time:'19:15',price:72.83}],
+'2026-03-11':[{flight:'A3331',time:'06:00',price:81.83},{flight:'A3333',time:'11:20',price:72.83},{flight:'A3335',time:'15:10',price:72.83},{flight:'A3337',time:'19:15',price:61.83}],
+'2026-03-12':[{flight:'A3331',time:'06:00',price:81.83},{flight:'A3333',time:'09:45',price:91.83},{flight:'A3335',time:'15:10',price:81.83},{flight:'A3337',time:'19:15',price:81.83}],
+'2026-03-13':[{flight:'A3331',time:'06:00',price:102.83},{flight:'A3339',time:'09:25',price:91.83},{flight:'A3333',time:'12:50',price:102.83},{flight:'A3335',time:'16:30',price:127.83},{flight:'A3337',time:'20:15',price:81.83}],
+'2026-03-14':[{flight:'A3331',time:'06:00',price:102.83},{flight:'A3333',time:'11:20',price:102.83},{flight:'A3335',time:'15:10',price:91.83},{flight:'A3337',time:'19:15',price:72.83}],
+'2026-03-15':[{flight:'A3331',time:'06:00',price:102.83},{flight:'A3333',time:'11:20',price:91.83},{flight:'A3335',time:'15:10',price:91.83},{flight:'A3337',time:'19:15',price:91.83}],
+'2026-03-16':[{flight:'A3331',time:'06:00',price:81.83},{flight:'A3333',time:'09:55',price:81.83},{flight:'A3335',time:'14:50',price:72.83},{flight:'A3337',time:'19:15',price:72.83}],
+'2026-03-17':[{flight:'A3331',time:'06:00',price:102.83},{flight:'A3333',time:'11:20',price:114.83},{flight:'A3335',time:'15:10',price:72.83},{flight:'A3337',time:'19:15',price:61.83}],
+'2026-03-18':[{flight:'A3331',time:'06:00',price:61.83},{flight:'A3333',time:'11:20',price:81.83},{flight:'A3335',time:'15:10',price:72.83},{flight:'A3337',time:'19:15',price:61.83}],
+'2026-03-19':[{flight:'A3331',time:'06:00',price:81.83},{flight:'A3333',time:'11:20',price:102.83},{flight:'A3335',time:'15:10',price:114.83},{flight:'A3337',time:'19:15',price:81.83}],
+'2026-03-20':[{flight:'A3331',time:'06:00',price:114.83},{flight:'A3339',time:'09:25',price:114.83},{flight:'A3333',time:'12:50',price:102.83},{flight:'A3335',time:'16:30',price:114.83},{flight:'A3337',time:'20:15',price:91.83}],
+'2026-03-21':[{flight:'A3331',time:'06:00',price:114.83},{flight:'A3333',time:'11:20',price:114.83},{flight:'A3335',time:'15:10',price:114.83},{flight:'A3337',time:'19:15',price:72.83}],
+'2026-03-22':[{flight:'A3331',time:'06:00',price:114.83},{flight:'A3333',time:'11:20',price:114.83},{flight:'A3335',time:'15:10',price:102.83},{flight:'A3337',time:'19:15',price:81.83}],
+'2026-03-23':[{flight:'A3331',time:'06:00',price:61.83},{flight:'A3333',time:'11:20',price:81.83},{flight:'A3335',time:'15:10',price:53.83},{flight:'A3337',time:'19:15',price:61.83}],
+'2026-03-24':[{flight:'A3331',time:'06:00',price:61.83},{flight:'A3333',time:'11:20',price:72.83},{flight:'A3335',time:'15:10',price:72.83},{flight:'A3337',time:'19:15',price:72.83}],
+'2026-03-25':[{flight:'A3331',time:'06:00',price:61.83},{flight:'A3333',time:'11:20',price:81.83},{flight:'A3335',time:'15:10',price:114.83}],
+'2026-03-26':[{flight:'A3331',time:'06:00',price:61.83},{flight:'A3333',time:'11:20',price:91.83},{flight:'A3335',time:'15:10',price:81.83},{flight:'A3337',time:'19:15',price:72.83}],
+'2026-03-27':[{flight:'A3331',time:'06:00',price:72.83},{flight:'A3339',time:'09:25',price:91.83},{flight:'A3333',time:'12:50',price:91.83},{flight:'A3335',time:'16:30',price:81.83},{flight:'A3337',time:'20:15',price:61.83}],
+'2026-03-28':[{flight:'A3331',time:'06:00',price:72.83},{flight:'A3333',time:'11:20',price:81.83},{flight:'A3335',time:'15:10',price:72.83},{flight:'A3337',time:'19:15',price:72.83}],
+'2026-03-29':[{flight:'A3331',time:'06:00',price:44.83},{flight:'A3333',time:'09:25',price:91.83},{flight:'A3339',time:'12:55',price:81.83},{flight:'A3335',time:'16:15',price:81.83},{flight:'A3337',time:'19:35',price:81.83}],
+'2026-03-30':[{flight:'A3331',time:'06:00',price:53.83},{flight:'A3333',time:'09:25',price:53.83},{flight:'A3339',time:'12:55',price:72.83},{flight:'A3335',time:'16:15',price:44.83},{flight:'A3337',time:'19:35',price:44.83}],
+'2026-03-31':[{flight:'A3331',time:'06:00',price:53.83},{flight:'A3333',time:'09:25',price:81.83},{flight:'A3335',time:'16:15',price:114.83}]};
+
+const athChqFlights={
+'2026-03-02':[{flight:'A3334',time:'13:10',price:139.98},{flight:'A3336',time:'17:05',price:null},{flight:'A3344',time:'21:15',price:null}],
+'2026-03-03':[{flight:'A3332',time:'09:00',price:98.98},{flight:'A3334',time:'13:10',price:73.98},{flight:'A3336',time:'17:05',price:108.98},{flight:'A3344',time:'21:15',price:121.98}],
+'2026-03-04':[{flight:'A3332',time:'09:00',price:73.98},{flight:'A3334',time:'13:10',price:63.98},{flight:'A3336',time:'17:05',price:88.98},{flight:'A3344',time:'21:15',price:73.98}],
+'2026-03-05':[{flight:'A3332',time:'09:00',price:73.98},{flight:'A3334',time:'13:10',price:63.98},{flight:'A3336',time:'17:05',price:108.98},{flight:'A3344',time:'21:15',price:55.98}],
+'2026-03-06':[{flight:'A3332',time:'07:40',price:63.98},{flight:'A3338',time:'11:05',price:88.98},{flight:'A3334',time:'14:40',price:121.98},{flight:'A3336',time:'18:25',price:108.98},{flight:'A3344',time:'22:15',price:88.98}],
+'2026-03-07':[{flight:'A3332',time:'09:00',price:88.98},{flight:'A3334',time:'13:10',price:88.98},{flight:'A3336',time:'17:05',price:139.98},{flight:'A3344',time:'21:15',price:108.98}],
+'2026-03-08':[{flight:'A3332',time:'09:00',price:73.98},{flight:'A3334',time:'13:10',price:108.98},{flight:'A3344',time:'21:15',price:121.98}],
+'2026-03-09':[{flight:'A3332',time:'09:00',price:80.98},{flight:'A3334',time:'13:10',price:80.98},{flight:'A3336',time:'17:05',price:121.98},{flight:'A3344',time:'21:15',price:80.98}],
+'2026-03-10':[{flight:'A3332',time:'09:00',price:80.98},{flight:'A3334',time:'13:10',price:88.98},{flight:'A3336',time:'17:05',price:108.98},{flight:'A3344',time:'21:15',price:80.98}],
+'2026-03-11':[{flight:'A3332',time:'09:00',price:73.98},{flight:'A3334',time:'13:10',price:73.98},{flight:'A3336',time:'17:05',price:98.98},{flight:'A3344',time:'21:15',price:80.98}],
+'2026-03-12':[{flight:'A3332',time:'08:20',price:73.98},{flight:'A3334',time:'13:10',price:98.98},{flight:'A3336',time:'17:05',price:108.98},{flight:'A3344',time:'21:15',price:98.98}],
+'2026-03-13':[{flight:'A3332',time:'07:40',price:63.98},{flight:'A3338',time:'11:05',price:88.98},{flight:'A3334',time:'14:40',price:80.98},{flight:'A3336',time:'18:25',price:108.98},{flight:'A3344',time:'22:15',price:88.98}],
+'2026-03-14':[{flight:'A3332',time:'09:00',price:88.98},{flight:'A3334',time:'13:10',price:98.98},{flight:'A3336',time:'17:05',price:121.98},{flight:'A3344',time:'21:15',price:121.98}],
+'2026-03-15':[{flight:'A3332',time:'09:00',price:55.98},{flight:'A3334',time:'13:10',price:98.98}],
+'2026-03-16':[{flight:'A3332',time:'08:30',price:108.98},{flight:'A3334',time:'13:10',price:121.98},{flight:'A3336',time:'17:05',price:108.98},{flight:'A3344',time:'21:15',price:108.98}],
+'2026-03-17':[{flight:'A3332',time:'09:00',price:73.98},{flight:'A3334',time:'13:10',price:108.98},{flight:'A3336',time:'17:05',price:121.98},{flight:'A3344',time:'21:15',price:88.98}],
+'2026-03-18':[{flight:'A3332',time:'09:00',price:108.98},{flight:'A3334',time:'13:10',price:80.98},{flight:'A3336',time:'17:05',price:108.98},{flight:'A3344',time:'21:15',price:80.98}],
+'2026-03-19':[{flight:'A3332',time:'09:00',price:80.98},{flight:'A3334',time:'13:10',price:121.98},{flight:'A3336',time:'17:05',price:98.98},{flight:'A3344',time:'21:15',price:108.98}],
+'2026-03-20':[{flight:'A3332',time:'07:40',price:63.98},{flight:'A3338',time:'11:05',price:98.98},{flight:'A3334',time:'14:40',price:98.98},{flight:'A3336',time:'18:25',price:121.98},{flight:'A3344',time:'22:15',price:108.98}],
+'2026-03-21':[{flight:'A3332',time:'09:00',price:88.98},{flight:'A3334',time:'13:10',price:98.98},{flight:'A3336',time:'17:05',price:139.98},{flight:'A3344',time:'21:15',price:108.98}],
+'2026-03-22':[{flight:'A3332',time:'09:00',price:73.98},{flight:'A3334',time:'13:10',price:108.98},{flight:'A3336',time:'17:05',price:121.98},{flight:'A3344',time:'21:15',price:121.98}],
+'2026-03-23':[{flight:'A3332',time:'09:00',price:73.98},{flight:'A3334',time:'13:10',price:121.98},{flight:'A3336',time:'17:05',price:121.98},{flight:'A3344',time:'21:15',price:108.98}],
+'2026-03-24':[{flight:'A3332',time:'09:00',price:63.98},{flight:'A3334',time:'13:10',price:108.98},{flight:'A3336',time:'17:05',price:98.98},{flight:'A3344',time:'21:15',price:80.98}],
+'2026-03-25':[{flight:'A3332',time:'09:00',price:63.98},{flight:'A3334',time:'13:10',price:80.98},{flight:'A3336',time:'17:05',price:121.98},{flight:'A3344',time:'21:15',price:80.98}],
+'2026-03-26':[{flight:'A3332',time:'09:00',price:73.98},{flight:'A3334',time:'13:10',price:98.98},{flight:'A3336',time:'17:05',price:108.98},{flight:'A3344',time:'21:15',price:63.98}],
+'2026-03-27':[{flight:'A3332',time:'07:40',price:73.98},{flight:'A3338',time:'11:05',price:88.98},{flight:'A3334',time:'14:40',price:98.98},{flight:'A3336',time:'18:25',price:108.98},{flight:'A3344',time:'22:15',price:63.98}],
+'2026-03-28':[{flight:'A3332',time:'09:00',price:63.98},{flight:'A3334',time:'13:10',price:88.98},{flight:'A3336',time:'17:05',price:108.98},{flight:'A3344',time:'21:15',price:80.98}],
+'2026-03-29':[{flight:'A3332',time:'07:55',price:63.98},{flight:'A3338',time:'11:25',price:108.98},{flight:'A3334',time:'14:45',price:108.98},{flight:'A3336',time:'18:05',price:108.98},{flight:'A3344',time:'22:30',price:80.98}],
+'2026-03-30':[{flight:'A3332',time:'07:55',price:73.98},{flight:'A3338',time:'11:25',price:108.98},{flight:'A3334',time:'14:45',price:108.98},{flight:'A3336',time:'18:05',price:108.98},{flight:'A3344',time:'22:30',price:108.98}],
+'2026-03-31':[{flight:'A3332',time:'07:55',price:80.98},{flight:'A3334',time:'14:45',price:121.98},{flight:'A3336',time:'18:05',price:108.98},{flight:'A3344',time:'22:30',price:63.98}]};
+
+/* ═══════ HELPERS ═══════ */
+const VOUCHER=86.81;
+const fmt=p=>'€'+p.toFixed(2);
+const fmtAfter=p=>fmt(Math.max(0,p-VOUCHER));
+const DAY_SHORT=['Κυρ','Δευ','Τρι','Τετ','Πεμ','Παρ','Σαβ'];
+const DAY_FULL=['Κυριακή','Δευτέρα','Τρίτη','Τετάρτη','Πέμπτη','Παρασκευή','Σάββατο'];
+const dayShort=d=>DAY_SHORT[(d-1)%7];
+const dayFull=d=>DAY_FULL[(d-1)%7];
+const isWE=d=>[0,6].includes((d-1)%7);
+const dayBadge=d=>`<span class="day-badge${isWE(d)?' we':''}">${dayShort(d)}</span>`;
+
+function priceTier(p,min,max){const pct=(p-min)/((max-min)||1);if(pct<=.15)return 1;if(pct<=.4)return 2;if(pct<=.7)return 3;return 4;}
+function rangeOf(obj){const v=Object.values(obj).filter(x=>x!==null);return{min:Math.min(...v),max:Math.max(...v)};}
+function bestFlight(date,obj){const a=obj[date];if(!a)return null;let b=null;for(const f of a)if(f.price!==null&&(!b||f.price<b.price))b=f;return b;}
+
+function flightRows(flights,min,max){
+  return flights.filter(f=>f.price!==null).map(f=>{
+    const t=priceTier(f.price,min,max);
+    return `<div class="detail-flight"><span class="df-time">${f.time}</span><span class="flt-tag">${f.flight}</span><span class="df-price price t${t}">${fmt(f.price)}</span></div>`;
+  }).join('');
+}
+
+/* ═══════ COMBOS ═══════ */
+let currentGap='3',showAll=false;const PAGE_SIZE=20;
+
+function generateCombos(g){
+  const isPlus=String(g).includes('plus');
+  const num=parseInt(g);
+  const c=[];
+  for(const dd of Object.keys(chqAthMin).sort()){const dp=chqAthMin[dd];if(!dp)continue;const dDay=+dd.slice(8);
+    for(const rd of Object.keys(athChqMin).sort()){const rp=athChqMin[rd];if(!rp)continue;const rDay=+rd.slice(8);const gap=rDay-dDay;
+      if(isPlus?gap<num:gap!==num)continue;c.push({depDate:dd,retDate:rd,depDay:dDay,retDay:rDay,gap,depPrice:dp,retPrice:rp,total:dp+rp});}}
+  c.sort((a,b)=>a.total!==b.total?a.total-b.total:a.depDay!==b.depDay?a.depDay-b.depDay:a.gap-b.gap);return c;
+}
+
+function renderCombos(){
+  const combos=generateCombos(currentGap);
+  const disp=showAll?combos:combos.slice(0,PAGE_SIZE);
+  // Top 3 unique-price combos
+  const medals=['🥇','🥈','🥉'];
+  const borderCls=['gold-border','silver-border','bronze-border'];
+  const labels=['Φθηνότερος','2ος Φθηνότερος','3ος Φθηνότερος'];
+  const top3=[];const seenPrices=new Set();
+  for(const c of combos){if(top3.length>=3)break;if(!seenPrices.has(c.total)){seenPrices.add(c.total);top3.push(c);}}
+  const top3El=document.getElementById('s-top3');top3El.innerHTML='';
+  const oR=rangeOf(chqAthMin),rR=rangeOf(athChqMin);
+  top3.forEach((c,i)=>{
+    const div=document.createElement('div');div.className='summary-stat '+borderCls[i];
+    const after=Math.max(0,c.total-VOUCHER);
+    div.innerHTML=`<span class="summary-label">${medals[i]} ${labels[i]}</span>
+      <div style="font-size:14px;color:var(--muted);font-weight:600;margin-top:4px">Τιμή χωρίς κουπόνι: <span style="text-decoration:line-through">${fmt(c.total)}</span></div>
+      <div style="font-size:13px;color:var(--muted);margin-top:2px">${fmt(c.total)} − €${VOUCHER.toFixed(2)} κουπόνι</div>
+      <span class="summary-val" style="color:${i===0?'var(--green)':i===1?'var(--lime)':'var(--orange)'}">Τελική τιμή: ${fmt(after)}</span>
+      <div class="summary-dates">
+        <div>✈️ Χανιά→Αθήνα: 📅 ${c.depDay}/${3} ${dayShort(c.depDay)} · <strong class="price t${priceTier(c.depPrice,oR.min,oR.max)}">${fmt(c.depPrice)}</strong></div>
+        <div>✈️ Αθήνα→Χανιά: 📅 ${c.retDay}/${3} ${dayShort(c.retDay)} · <strong class="price t${priceTier(c.retPrice,rR.min,rR.max)}">${fmt(c.retPrice)}</strong></div>
+        <div style="margin-top:2px;opacity:.7">${c.gap} ημέρες στην Αθήνα</div>
+      </div>`;
+    top3El.appendChild(div);
+  });
+  document.getElementById('s-count').textContent=combos.length;
+  const cheapDates=(obj)=>{const mn=rangeOf(obj).min;return Object.entries(obj).filter(([,p])=>p===mn).map(([k])=>{const d=+k.slice(8);return `<div style="display:flex;align-items:center;gap:5px;margin-top:3px">📅 <span>${d}/${3} ${dayFull(d)}</span></div>`;}).join('');};
+  document.getElementById('s-out').innerHTML=`${fmt(rangeOf(chqAthMin).min)}<div style="font-size:13px;color:var(--muted);font-weight:600;margin-top:4px">${cheapDates(chqAthMin)}</div>`;
+  document.getElementById('s-ret').innerHTML=`${fmt(rangeOf(athChqMin).min)}<div style="font-size:13px;color:var(--muted);font-weight:600;margin-top:4px">${cheapDates(athChqMin)}</div>`;
+  const tots=combos.map(c=>c.total);const tMin=Math.min(...tots),tMax=Math.max(...tots);
+  const grid=document.getElementById('combo-grid');grid.innerHTML='';
+  const best=combos[0]?.total;
+
+  disp.forEach((c,i)=>{
+    const win=c.total===best;
+    const oF=bestFlight(c.depDate,chqAthFlights),rF=bestFlight(c.retDate,athChqFlights);
+    const card=document.createElement('div');
+    card.className='combo-card'+(win?' winner':'');
+    card.innerHTML=`
+      <div class="combo-headline">📅 ${c.depDay}/${3} → ${c.retDay}/${3} Μαρ · ${c.gap} ημ. · <span style="text-decoration:line-through;color:var(--muted)">${fmt(c.total)}</span> · <span class="hl-total">Τελική: ${fmtAfter(c.total)}</span></div>
+      <div class="combo-top">
+        <span class="combo-rank ${win?(i===0?'gold':'tied'):''}">${win?(i===0?'🏆 Καλύτερη τιμή συνδυασμού '+(String(currentGap).includes('plus')?parseInt(currentGap)+'+ ':currentGap+' ')+'ημερών':'🥈 Ίδια τιμή'):'#'+(i+1)}</span>
+        <span class="combo-gap-badge">${c.gap} ημέρες</span>
+      </div>
+      <div class="combo-legs">
+        <div class="combo-leg">
+          <div class="combo-leg-info">
+            <div class="combo-dir">Χανιά → Αθήνα</div>
+            <div class="combo-date">📅 ${c.depDay} Μαρτίου · ${dayFull(c.depDay)}${oF?' · '+oF.time:''}</div>
+          </div>
+          <div class="combo-leg-price t${priceTier(c.depPrice,oR.min,oR.max)}">${fmt(c.depPrice)}</div>
+        </div>
+        <div class="combo-leg">
+          <div class="combo-leg-info">
+            <div class="combo-dir">Αθήνα → Χανιά</div>
+            <div class="combo-date">📅 ${c.retDay} Μαρτίου · ${dayFull(c.retDay)}${rF?' · '+rF.time:''}</div>
+          </div>
+          <div class="combo-leg-price t${priceTier(c.retPrice,rR.min,rR.max)}">${fmt(c.retPrice)}</div>
+        </div>
+      </div>
+      <div class="combo-bottom">
+        <span class="combo-total-label">Σύνολο</span>
+        <div style="text-align:right">
+          <div style="font-size:14px;color:var(--muted);font-weight:600">Τιμή χωρίς κουπόνι: <span style="text-decoration:line-through">${fmt(c.total)}</span></div>
+          <div style="font-size:12px;color:var(--muted);margin:2px 0">${fmt(c.total)} − €${VOUCHER.toFixed(2)} κουπόνι</div>
+          <span class="combo-total-price t${priceTier(c.total,tMin,tMax)}">Τελική: ${fmtAfter(c.total)}</span>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+  const btn=document.getElementById('load-more');
+  if(!showAll&&combos.length>PAGE_SIZE){btn.style.display='block';btn.textContent=`Εμφάνιση ${combos.length-PAGE_SIZE} ακόμα ↓`;}else btn.style.display='none';
+}
+
+/* ═══════ CALENDAR ═══════ */
+function renderCalendar(gridId,minObj){
+  const{min,max}=rangeOf(minObj);const grid=document.getElementById(gridId);grid.innerHTML='';
+  ['Δευ','Τρι','Τετ','Πεμ','Παρ','Σαβ','Κυρ'].forEach(d=>{const el=document.createElement('div');el.className='cal-cell cal-hdr';el.textContent=d;grid.appendChild(el);});
+  const cells=Array(42).fill(null);
+  for(let d=1;d<=31;d++){const pos=5+d;const key=`2026-03-${String(d).padStart(2,'0')}`;cells[Math.floor(pos/7)*7+pos%7]={d,price:minObj[key]??null};}
+  cells.forEach(cell=>{const el=document.createElement('div');
+    if(!cell){el.className='cal-cell cal-empty';}
+    else if(cell.price===null){el.className='cal-cell cal-na';el.innerHTML=`<span class="cal-day-num">${cell.d}</span><span class="cal-dash">—</span>`;}
+    else{const t=priceTier(cell.price,min,max);const key=`2026-03-${String(cell.d).padStart(2,'0')}`;const today=key==='2026-03-02'?' cal-today':'';
+      el.className=`cal-cell has-price cal-t${t}${today}`;el.title=`${cell.d} Μαρ — ${fmt(cell.price)}`;
+      el.innerHTML=`<span class="cal-day-num">${cell.d}</span><span class="cal-price">${fmt(cell.price)}</span>`;}
+    grid.appendChild(el);});
+}
+
+/* ═══════ DAILY ACCORDION ═══════ */
+function renderDailyAccordion(){
+  const wrap=document.getElementById('daily-accordion');wrap.innerHTML='';
+  const oAll=[],rAll=[];
+  Object.values(chqAthFlights).forEach(a=>a.forEach(f=>{if(f.price)oAll.push(f.price);}));
+  Object.values(athChqFlights).forEach(a=>a.forEach(f=>{if(f.price)rAll.push(f.price);}));
+  const oMin=Math.min(...oAll),oMax=Math.max(...oAll),rMin=Math.min(...rAll),rMax=Math.max(...rAll);
+
+  for(let d=2;d<=31;d++){
+    const key=`2026-03-${String(d).padStart(2,'0')}`;
+    const oP=chqAthMin[key],rP=athChqMin[key];
+    if(!oP&&!rP)continue;
+    const oFlights=chqAthFlights[key]||[];const rFlights=athChqFlights[key]||[];
+
+    const row=document.createElement('div');row.className='day-row';
+    row.innerHTML=`
+      <div class="day-row-header" onclick="this.parentElement.classList.toggle('open')">
+        <div class="day-row-left">
+          <div class="day-row-date">📅 ${d} Μαρτίου · ${dayFull(d)} ${dayBadge(d)}</div>
+          <div class="day-row-prices">
+            ${oP?`<span class="day-row-p"><span class="dir-label">ΧΑΝ→ΑΘΗ:</span> <strong class="price t${priceTier(oP,rangeOf(chqAthMin).min,rangeOf(chqAthMin).max)}">${fmt(oP)}</strong></span>`:''}
+            ${rP?`<span class="day-row-p"><span class="dir-label">ΑΘΗ→ΧΑΝ:</span> <strong class="price t${priceTier(rP,rangeOf(athChqMin).min,rangeOf(athChqMin).max)}">${fmt(rP)}</strong></span>`:''}
+          </div>
+        </div>
+        <span class="day-row-arrow">▼</span>
+      </div>
+      <div class="day-row-detail">
+        ${oFlights.length?`<div class="detail-dir-title">Χανιά → Αθήνα</div>${flightRows(oFlights,oMin,oMax)}`:''}
+        ${rFlights.length?`<div class="detail-dir-title">Αθήνα → Χανιά</div>${flightRows(rFlights,rMin,rMax)}`:''}
+      </div>`;
+    wrap.appendChild(row);
+  }
+}
+
+/* ═══════ ALL FLIGHTS — single direction ═══════ */
+function renderAllFlights(tbodyId,flightsObj){
+  const all=[];Object.values(flightsObj).forEach(a=>a.forEach(f=>{if(f.price)all.push(f.price);}));
+  const min=Math.min(...all),max=Math.max(...all);
+  const tbody=document.getElementById(tbodyId);tbody.innerHTML='';
+  Object.keys(flightsObj).sort().forEach(date=>{
+    const d=+date.slice(8);const flights=flightsObj[date].filter(f=>f.price!==null);if(!flights.length)return;
+    const hdr=document.createElement('tr');hdr.className='day-group-hdr';
+    hdr.innerHTML=`<td colspan="4">${dayBadge(d)} &nbsp;📅 ${d} Μαρτίου · ${dayFull(d)}</td>`;tbody.appendChild(hdr);
+    flights.forEach(f=>{const t=priceTier(f.price,min,max);const pct=((f.price-min)/((max-min)||1)*100).toFixed(1);
+      const tr=document.createElement('tr');tr.innerHTML=`<td class="dep-time">${f.time}</td><td><span class="flt-tag">${f.flight}</span></td><td class="price t${t}">${fmt(f.price)}</td><td class="bar-col"><div class="price-bar-wrap"><div class="price-bar bar-t${t}" style="width:${pct}%"></div></div></td>`;
+      tbody.appendChild(tr);});});
+}
+
+/* ═══════ ALL FLIGHTS — combined view ═══════ */
+function renderCombined(){
+  const wrap=document.getElementById('combined-flights');wrap.innerHTML='';
+  const oAll=[],rAll=[];
+  Object.values(chqAthFlights).forEach(a=>a.forEach(f=>{if(f.price)oAll.push(f.price);}));
+  Object.values(athChqFlights).forEach(a=>a.forEach(f=>{if(f.price)rAll.push(f.price);}));
+  const oMin=Math.min(...oAll),oMax=Math.max(...oAll),rMin=Math.min(...rAll),rMax=Math.max(...rAll);
+
+  for(let d=2;d<=31;d++){
+    const key=`2026-03-${String(d).padStart(2,'0')}`;
+    const oF=(chqAthFlights[key]||[]).filter(f=>f.price!==null);
+    const rF=(athChqFlights[key]||[]).filter(f=>f.price!==null);
+    if(!oF.length&&!rF.length)continue;
+
+    const oPs=oF.map(f=>f.price),rPs=rF.map(f=>f.price);
+    const oLo=oPs.length?Math.min(...oPs):null,oHi=oPs.length?Math.max(...oPs):null;
+    const rLo=rPs.length?Math.min(...rPs):null,rHi=rPs.length?Math.max(...rPs):null;
+
+    const card=document.createElement('div');card.className='combined-day';
+    card.innerHTML=`
+      <div class="combined-day-hdr">${dayBadge(d)} 📅 ${d} Μαρτίου · ${dayFull(d)}</div>
+      <div class="combined-cols">
+        <div class="combined-col">
+          <div class="combined-col-title">Χανιά → Αθήνα</div>
+          ${oF.map(f=>{const t=priceTier(f.price,oMin,oMax);return `<div class="cf-row"><span class="cf-time">${f.time}</span><span class="flt-tag">${f.flight}</span><span class="cf-price price t${t}">${fmt(f.price)}</span></div>`;}).join('')||'<div style="color:var(--muted);font-size:14px">—</div>'}
+          ${oLo!==null?`<div style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px;font-size:13px;display:flex;justify-content:space-between"><span>Χαμηλότερη: <strong class="price t1">${fmt(oLo)}</strong></span><span>Υψηλότερη: <strong class="price t4">${fmt(oHi)}</strong></span></div>`:''}
+        </div>
+        <div class="combined-col">
+          <div class="combined-col-title">Αθήνα → Χανιά</div>
+          ${rF.map(f=>{const t=priceTier(f.price,rMin,rMax);return `<div class="cf-row"><span class="cf-time">${f.time}</span><span class="flt-tag">${f.flight}</span><span class="cf-price price t${t}">${fmt(f.price)}</span></div>`;}).join('')||'<div style="color:var(--muted);font-size:14px">—</div>'}
+          ${rLo!==null?`<div style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px;font-size:13px;display:flex;justify-content:space-between"><span>Χαμηλότερη: <strong class="price t1">${fmt(rLo)}</strong></span><span>Υψηλότερη: <strong class="price t4">${fmt(rHi)}</strong></span></div>`:''}
+        </div>
+      </div>`;
+    wrap.appendChild(card);
+  }
+}
+
+/* ═══════ TAB SWITCHING ═══════ */
+document.querySelectorAll('.main-tab-btn').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.main-tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.main-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+}));
+document.querySelectorAll('.sub-tab-btn').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.sub-tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.sub-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');document.getElementById('sub-'+btn.dataset.sub).classList.add('active');
+}));
+document.querySelectorAll('.gap-btn').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.gap-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');currentGap=btn.dataset.gap;showAll=false;renderCombos();
+}));
+document.getElementById('load-more').addEventListener('click',()=>{showAll=true;renderCombos();});
+
+/* ═══════ INIT ═══════ */
+renderCombos();
+renderCalendar('cal-chq-ath',chqAthMin);
+renderCalendar('cal-ath-chq',athChqMin);
+renderDailyAccordion();
+renderAllFlights('all-chq-ath',chqAthFlights);
+renderAllFlights('all-ath-chq',athChqFlights);
+renderCombined();
+</script>
+</body>
+</html>
